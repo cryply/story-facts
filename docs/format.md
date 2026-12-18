@@ -39,7 +39,7 @@ Each line starts with a keyword. Indented lines belong to the record above.
 | entity   | a person or thing that units refer to, with a display name |
 | unit     | a unit: id, kind (`narration` or `quote`), attributes |
 | text     | the source text of the unit |
-| reading  | one reading of the unit: id and score (higher is better) |
+| reading  | one reading of the unit: id and rank among the parser's k best (1 is the best) |
 | fact     | one fact of the reading (see below) |
 | link     | the reading's variable refers to a document entity |
 | chosen   | the reading picked for the unit, and what picked it |
@@ -70,7 +70,7 @@ pronoun in it refers to the narrator:
 ```
 unit u7 narration by=n
 text I rapidly threw on my clothes.
-reading u7.1 score=-2.0
+reading u7.1 rank=1
   fact x3 pron
   fact e2 _throw_v_on ARG1=x3 ARG2=x8
   fact x8 _clothes_n_1
@@ -93,14 +93,14 @@ frame contains the speech event, with the quote unit as its content:
 ```
 unit u24 quote by=c1 to=c2 frame=u25
 text Good-morning, madam.
-reading u24.1 score=-1.4
+reading u24.1 rank=2
   fact i6 greet CARG="good_morning"
   fact x9 named CARG="Madam"
   link x9 c2
 
 unit u25 narration by=n
 text Holmes said cheerily.
-reading u25.1 score=-0.8
+reading u25.1 rank=1
   fact x3 named CARG="Holmes"
   fact e2 _say_v_to ARG1=x3 ARG2=u24
   fact e10 _cheerily_a_1 ARG1=e2
@@ -117,24 +117,28 @@ the book and two units here. The cut is made before parsing: the grammar
 has no rule for a quote inside its frame, and the cut is the structure the
 format needs anyway.
 
+A quote whose paragraph names no speaker has `by=?`; one whose frame names
+a pronoun has `by=? who="she"`, left for the pronoun resolver.
+
 A quote inside a quote is a unit with `frame=` the outer quote, so the
-chain of who said that who said is kept.
+chain of who said that who said is kept (not produced yet).
 
 ## Readings
 
 A unit keeps up to k readings, best first. Readings that differ only in
 bracketing with no change of meaning are not kept; the ones kept differ in
-facts. The classic case:
+facts. The rank is the place of the reading in the parser's list, so it can
+skip numbers where a reading was dropped as a duplicate. The classic case:
 
 ```
 unit u90 narration by=n
 text I saw the man with the telescope.
-reading u90.1 score=-1.1
+reading u90.1 rank=1
   fact e2 _see_v_1 ARG1=x3 ARG2=x8
   fact x8 _man_n_1
   fact e13 _with_p ARG1=e2 ARG2=x14
   fact x14 _telescope_n_1
-reading u90.2 score=-1.9
+reading u90.2 rank=2
   fact e2 _see_v_1 ARG1=x3 ARG2=x8
   fact x8 _man_n_1
   fact e13 _with_p ARG1=x8 ARG2=x14

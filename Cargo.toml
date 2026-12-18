@@ -1,0 +1,12 @@
+[package]
+name = "story-facts"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "English narrative text to facts and back, with a meaning check"
+
+[[bin]]
+name = "storyfacts"
+path = "src/main.rs"
+
+[dependencies]
